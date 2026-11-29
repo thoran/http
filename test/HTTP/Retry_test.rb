@@ -1,4 +1,4 @@
-# test/HTTP/RETRY_test.rb
+# test/HTTP/Retry_test.rb
 
 require_relative '../helper'
 
@@ -22,7 +22,7 @@ describe "retry behaviour" do
 
   describe "retry on transient exception" do
     it "retries and succeeds when the failure is transient" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).
           to_raise(Errno::ECONNRESET).then.
           to_raise(Errno::ECONNRESET).then.
@@ -34,7 +34,7 @@ describe "retry behaviour" do
     end
 
     it "re-raises the exception after retries are exhausted" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).to_raise(Errno::ECONNRESET)
         _(->{HTTP.get(uri, {}, {}, {retries: 2})}).must_raise(Errno::ECONNRESET)
         assert_requested(:get, uri, times: 3)
@@ -42,7 +42,7 @@ describe "retry behaviour" do
     end
 
     it "retries on SocketError (DNS failure)" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).
           to_raise(SocketError).then.
           to_return(status: 200, body: '')
@@ -53,7 +53,7 @@ describe "retry behaviour" do
     end
 
     it "does not retry on a non-listed exception" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).to_raise(OpenSSL::SSL::SSLError)
         _(->{HTTP.get(uri, {}, {}, {retries: 3})}).must_raise(OpenSSL::SSL::SSLError)
         assert_requested(:get, uri, times: 1)
@@ -63,7 +63,7 @@ describe "retry behaviour" do
 
   describe "retry on status code" do
     it "retries on 503 then succeeds" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).
           to_return({status: 503}, {status: 503}, {status: 200, body: ''})
         response = HTTP.get(uri, {}, {}, {retries: 3})
@@ -73,7 +73,7 @@ describe "retry behaviour" do
     end
 
     it "retries on 502" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).to_return({status: 502}, {status: 200, body: ''})
         response = HTTP.get(uri, {}, {}, {retries: 3})
         _(response.success?).must_equal(true)
@@ -82,7 +82,7 @@ describe "retry behaviour" do
     end
 
     it "retries on 504" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).to_return({status: 504}, {status: 200, body: ''})
         response = HTTP.get(uri, {}, {}, {retries: 3})
         _(response.success?).must_equal(true)
@@ -105,7 +105,7 @@ describe "retry behaviour" do
     end
 
     it "returns the last response when retries are exhausted" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).to_return(status: 503)
         response = HTTP.get(uri, {}, {}, {retries: 2})
         _(response.code.to_i).must_equal(503)
@@ -117,7 +117,7 @@ describe "retry behaviour" do
   describe "Retry-After header" do
     it "honours integer Retry-After on 429" do
       received_seconds = nil
-      HTTP::RETRY.stub(:sleep, ->(n){received_seconds = n}) do
+      HTTP::Retry.stub(:sleep, ->(n){received_seconds = n}) do
         stub_request(:get, uri).
           to_return({status: 429, headers: {'Retry-After' => '2'}}, {status: 200, body: ''})
         response = HTTP.get(uri, {}, {}, {retries: 3})
@@ -128,7 +128,7 @@ describe "retry behaviour" do
 
     it "honours integer Retry-After on 503" do
       received_seconds = nil
-      HTTP::RETRY.stub(:sleep, ->(n){received_seconds = n}) do
+      HTTP::Retry.stub(:sleep, ->(n){received_seconds = n}) do
         stub_request(:get, uri).
           to_return({status: 503, headers: {'Retry-After' => '5'}}, {status: 200, body: ''})
         response = HTTP.get(uri, {}, {}, {retries: 3})
@@ -147,7 +147,7 @@ describe "retry behaviour" do
     end
 
     it "respects a custom retry_status_codes list" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).to_return({status: 500}, {status: 200, body: ''})
         response = HTTP.get(uri, {}, {}, {retries: 3, retry_status_codes: [500]})
         _(response.success?).must_equal(true)
@@ -156,7 +156,7 @@ describe "retry behaviour" do
     end
 
     it "respects a custom retry_exceptions list" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).
           to_raise(OpenSSL::SSL::SSLError).then.
           to_return(status: 200, body: '')
@@ -193,7 +193,7 @@ describe "retry behaviour" do
   describe "backoff timing" do
     it "increases the delay between successive retries" do
       delays = []
-      HTTP::RETRY.stub(:sleep, ->(d){delays << d}) do
+      HTTP::Retry.stub(:sleep, ->(d){delays << d}) do
         stub_request(:get, uri).to_return(status: 503)
         HTTP.get(uri, {}, {}, {retries: 3, retry_delay: 1.0})
       end
@@ -217,7 +217,7 @@ describe "retry behaviour" do
     end
 
     it "retries PUT by default (idempotent)" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:put, uri).to_return({status: 503}, {status: 200, body: ''})
         response = HTTP.put(uri, {}, {}, {retries: 3})
         _(response.success?).must_equal(true)
@@ -226,7 +226,7 @@ describe "retry behaviour" do
     end
 
     it "retries DELETE by default (idempotent)" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:delete, uri).to_return({status: 503}, {status: 200, body: ''})
         response = HTTP.delete(uri, {}, {}, {retries: 3})
         _(response.success?).must_equal(true)
@@ -235,7 +235,7 @@ describe "retry behaviour" do
     end
 
     it "retries POST when opted in via retry_verbs" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:post, uri).to_return({status: 503}, {status: 200, body: ''})
         response = HTTP.post(uri, {}, {}, {retries: 3, retry_verbs: %i{get post}})
         _(response.success?).must_equal(true)
@@ -244,7 +244,7 @@ describe "retry behaviour" do
     end
 
     it "retries POST when opted in via retry_methods" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:post, uri).to_return({status: 503}, {status: 200, body: ''})
         response = HTTP.post(uri, {}, {}, {retries: 3, retry_methods: %i{get post}})
         _(response.success?).must_equal(true)
@@ -253,7 +253,7 @@ describe "retry behaviour" do
     end
 
     it "prefers retry_methods over retry_verbs when both are given" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:post, uri).to_return({status: 503}, {status: 200, body: ''})
         response = HTTP.post(uri, {}, {}, {retries: 3, retry_methods: %i{get post}, retry_verbs: %i{get}})
         _(response.success?).must_equal(true)
@@ -311,5 +311,13 @@ describe HTTP, ".backoff_delay" do
     _(delays[1]).must_be_close_to(2.0, 0.4)
     _(delays[2]).must_be_close_to(4.0, 0.8)
     _(delays[3]).must_be_close_to(8.0, 1.6)
+  end
+end
+
+describe "HTTP::Retry" do
+  it "remains reachable under the deprecated RETRY name" do
+    without_deprecation_warnings do
+      _(HTTP::RETRY).must_equal(HTTP::Retry)
+    end
   end
 end

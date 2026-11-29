@@ -19,7 +19,7 @@ describe 'loading' do
   def with_decoys
     Dir.mktmpdir do |directory|
       %w{
-        HTTP/METHODS.rb
+        HTTP/Methods.rb
         HTTP/VERSION.rb
         Thoran/Hash/XWwwFormUrlencode/x_www_form_urlencode.rb
         Thoran/String/Urlencode/urlencode.rb

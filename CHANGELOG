@@ -2,6 +2,23 @@
 
 ## 20261129
 
+1.8.0: HTTP::METHODS, HTTP::REDIRECT and HTTP::RETRY are now HTTP::Methods, HTTP::Redirect and HTTP::Retry, the old names kept as deprecated aliases.
+
+1. /HTTP::METHODS/HTTP::Methods/, in /lib/HTTP/METHODS.rb/lib/HTTP/Methods.rb/. Modules are named in CamelCase, capitals being for constants, so it's no longer named as HTTP::Retry::METHODS is.
+2. /HTTP::REDIRECT/HTTP::Redirect/, in /lib/HTTP/REDIRECT.rb/lib/HTTP/Redirect.rb/.
+3. /HTTP::RETRY/HTTP::Retry/, in /lib/HTTP/RETRY.rb/lib/HTTP/Retry.rb/.
+4. + HTTP::METHODS, HTTP::REDIRECT, HTTP::RETRY: Each is a deprecated alias of its new name, to be removed in 2.0.0, as HTTP::VERBS is.
+5. ~ HTTP::VERBS: It's an alias of HTTP::Methods.
+6. ~ lib/HTTP/Redirect.rb, lib/HTTP/Retry.rb: The helpers are made module functions by a bare module_function, rather than one call after each.
+7. ~ lib/HTTP/Redirect.rb: - The comments on the helpers.
+8. ~ lib/HTTP/request.rb, lib/http.rb: The new names are required, and Redirect::MAX is used.
+9. /test/HTTP/METHODS_test.rb/test/HTTP/Methods_test.rb/, /test/HTTP/REDIRECT_test.rb/test/HTTP/Redirect_test.rb/, /test/HTTP/RETRY_test.rb/test/HTTP/Retry_test.rb/: The new names are used throughout, and each deprecated alias is tested.
+10. ~ test/helper.rb: + without_deprecation_warnings(), moved from test/HTTP/METHODS_test.rb.
+11. ~ README.md: /HTTP::RETRY::EXCEPTIONS/HTTP::Retry::EXCEPTIONS/, /HTTP::RETRY::METHODS/HTTP::Retry::METHODS/.
+12. ~ test/loading_test.rb: The decoy is of HTTP/Methods.rb.
+13. ~ HTTP::VERSION: /1.7.2/1.8.0/
+
+
 1.7.2: http.rb's own files are required relatively, so as files of the same names elsewhere on the load path aren't loaded in their place.
 
 1. ~ lib/http.rb: require_relative './HTTP/METHODS' and './HTTP/VERSION'.

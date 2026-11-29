@@ -1,4 +1,4 @@
-# test/HTTP/REDIRECT_test.rb
+# test/HTTP/Redirect_test.rb
 
 require_relative '../helper'
 
@@ -96,7 +96,7 @@ describe "redirect behaviour" do
     end
 
     it "keeps retrying after a redirect" do
-      HTTP::RETRY.stub(:sleep, nil) do
+      HTTP::Retry.stub(:sleep, nil) do
         stub_request(:get, uri).to_return(status: 302, headers: {'location' => same_origin_uri})
         stub_request(:get, same_origin_uri).to_return(status: 503).then.to_return(status: 200)
         _(HTTP.get(uri, {}, {}, {retries: 1}).success?).must_equal(true)
@@ -269,12 +269,20 @@ describe "redirect behaviour" do
     it "stops a redirect loop at the default" do
       stub_request(:get, uri).to_return(status: 302, headers: {'location' => uri})
       _(->{HTTP.get(uri)}).must_raise(HTTP::TooManyRedirects)
-      assert_requested(:get, uri, times: HTTP::REDIRECT::MAX + 1)
+      assert_requested(:get, uri, times: HTTP::Redirect::MAX + 1)
     end
 
     it "is not passed through to Net::HTTP" do
       stub_request(:get, uri).to_return(status: 200)
       _(HTTP.get(uri, {}, {}, {max_redirects: 5}).success?).must_equal(true)
+    end
+  end
+end
+
+describe "HTTP::Redirect" do
+  it "remains reachable under the deprecated REDIRECT name" do
+    without_deprecation_warnings do
+      _(HTTP::REDIRECT).must_equal(HTTP::Redirect)
     end
   end
 end

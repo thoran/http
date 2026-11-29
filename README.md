@@ -175,8 +175,8 @@ options = {
   retries: 3,                                   # max retry attempts; 0 disables
   retry_delay: 1.0,                             # base delay (seconds) for exponential backoff
   retry_status_codes: [429, 502, 503, 504],     # HTTP status codes to retry
-  retry_exceptions: HTTP::RETRY::EXCEPTIONS,    # exceptions to retry
-  retry_methods: HTTP::RETRY::METHODS           # methods that retry by default (retry_verbs still accepted)
+  retry_exceptions: HTTP::Retry::EXCEPTIONS,    # exceptions to retry
+  retry_methods: HTTP::Retry::METHODS           # methods that retry by default (retry_verbs still accepted)
 }
 ```
 

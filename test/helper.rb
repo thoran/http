@@ -24,6 +24,14 @@ require 'webmock/minitest'
 
 require 'http'
 
+def without_deprecation_warnings
+  original = Warning[:deprecated]
+  Warning[:deprecated] = false
+  yield
+ensure
+  Warning[:deprecated] = original
+end
+
 MockResponse = Struct.new(:code, :message, :body, :headers_hash, keyword_init: true) do
   def [](key)
     headers_hash&.dig(key)

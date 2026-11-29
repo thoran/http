@@ -1,12 +1,12 @@
-# HTTP/RETRY.rb
-# HTTP::RETRY (retry helpers)
+# HTTP/Retry.rb
+# HTTP::Retry
 
 require 'net/http'
 require 'socket'
 require 'time'
 
 module HTTP
-  module RETRY
+  module Retry
     EXCEPTIONS = [
       Errno::ECONNREFUSED,
       Errno::ECONNRESET,
@@ -28,16 +28,20 @@ module HTTP
     end
   end
 
+  RETRY = Retry # Deprecated alias for Retry; to be removed in 2.0.0.
+  deprecate_constant :RETRY
+
+  module_function
+
   def retry_config(options)
     {
       retries: options.delete(:retries) || 0,
       delay: options.delete(:retry_delay) || 1.0,
-      status_codes: options.delete(:retry_status_codes) || RETRY::STATUS_CODES,
-      exceptions: options.delete(:retry_exceptions) || RETRY::EXCEPTIONS,
-      methods: [options.delete(:retry_methods), options.delete(:retry_verbs)].compact.first || RETRY::METHODS
+      status_codes: options.delete(:retry_status_codes) || Retry::STATUS_CODES,
+      exceptions: options.delete(:retry_exceptions) || Retry::EXCEPTIONS,
+      methods: [options.delete(:retry_methods), options.delete(:retry_verbs)].compact.first || Retry::METHODS
     }
   end
-  module_function :retry_config
 
   def with_retries(http, request_object, config)
     attempt = 0
@@ -46,23 +50,21 @@ module HTTP
         response = http.request(request_object)
         if config[:status_codes].include?(response.code.to_i) && attempt < config[:retries]
           attempt += 1
-          RETRY.sleep(retry_after(response) || backoff_delay(config[:delay], attempt))
+          Retry.sleep(retry_after(response) || backoff_delay(config[:delay], attempt))
           next
         end
         return response
       rescue *config[:exceptions]
         raise unless attempt < config[:retries]
         attempt += 1
-        RETRY.sleep(backoff_delay(config[:delay], attempt))
+        Retry.sleep(backoff_delay(config[:delay], attempt))
       end
     end
   end
-  module_function :with_retries
 
   def backoff_delay(base, attempt)
     base * (2 ** (attempt - 1)) * (1 + (rand - 0.5) * 0.4)
   end
-  module_function :backoff_delay
 
   def retry_after(response)
     header = response['Retry-After']
@@ -75,5 +77,4 @@ module HTTP
       delta && [delta, 0].max
     end
   end
-  module_function :retry_after
 end
