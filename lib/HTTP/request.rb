@@ -9,8 +9,8 @@ require_relative '../Net/HTTP/set_options'
 require_relative '../Net/HTTPRequest/set_headers'
 require_relative '../Net/HTTPResponse/StatusPredicates'
 require_relative '../URI/Generic/use_sslQ'
-require_relative './REDIRECT'
-require_relative './RETRY'
+require_relative './Redirect'
+require_relative './Retry'
 
 module HTTP
   def request(uri, request_object, headers = {}, options = {}, &block)
@@ -19,7 +19,7 @@ module HTTP
     given_options = options
     options = options.dup
     no_redirect = options.delete(:no_redirect)
-    max_redirects = options.delete(:max_redirects) || REDIRECT::MAX
+    max_redirects = options.delete(:max_redirects) || Redirect::MAX
     username = options.delete(:username)
     password = options.delete(:password)
     config = retry_config(options)
