@@ -1,5 +1,16 @@
 # http/CHANGELOG
 
+## 20261129
+
+1.7.2: http.rb's own files are required relatively, so as files of the same names elsewhere on the load path aren't loaded in their place.
+
+1. ~ lib/http.rb: require_relative './HTTP/METHODS' and './HTTP/VERSION'.
+2. ~ lib/Hash/x_www_form_urlencode.rb: require_relative '../Thoran/Hash/XWwwFormUrlencode/x_www_form_urlencode'. An older copy earlier on the load path had been loaded in its place, so an array went as its inspect string.
+3. ~ lib/Thoran/Hash/XWwwFormUrlencode/x_www_form_urlencode.rb: require_relative '../../String/Urlencode/urlencode'.
+4. ~ test/loading_test.rb: With a decoy of each of those files first on the load path, requiring the gem loads none of them. ruby(): + load_path:.
+5. ~ HTTP::VERSION: /1.7.1/1.7.2/
+
+
 ## 20261019
 
 1.7.1: Args are joined to a query already in the URI with an ampersand, and an array among them repeats its key.

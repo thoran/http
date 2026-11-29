@@ -11,7 +11,7 @@
 # 0/1: An array value repeats its key for each element.
 # 3. ~ x_www_form_urlencode: an array value gives a pair for each of its elements, as URI.encode_www_form does, rather than one pair holding the array's inspect string, '[1, 2]'; a nil element is left out, as a nil value is.
 
-require 'Thoran/String/Urlencode/urlencode'
+require_relative '../../String/Urlencode/urlencode'
 
 module Thoran
   module Hash

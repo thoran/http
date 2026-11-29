@@ -1,5 +1,5 @@
 # http.rb
 # HTTP
 
-require 'HTTP/METHODS'
-require 'HTTP/VERSION'
+require_relative './HTTP/METHODS'
+require_relative './HTTP/VERSION'
